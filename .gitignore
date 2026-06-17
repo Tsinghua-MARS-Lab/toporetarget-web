@@ -1,0 +1,21 @@
+*.zip
+*.tar.gz
+*.pdf
+!static/images/paper.pdf
+overleaf_src/
+*_evidence.md
+*_todo.md
+.DS_Store
+static/videos/Teaser_Video.mp4
+render_assets.zip
+*.code-workspace
+
+# local scratch & dev tooling (not part of the published site)
+1/
+scripts/
+# local dev tooling (vscode preview task)
+.vscode/
+
+# local-only project notes (holds push token — never publish)
+CLAUDE.md
+.claude/

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TopoRetarget: Interaction-Preserving Retargeting for Dexterous Manipulation</title>
+<link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+
+<header>
+  <h1><span class="topo">TopoRetarget</span>: Interaction-Preserving Retargeting<br>for Dexterous Manipulation</h1>
+  <p class="venue">CoRL 2026</p>
+  <p class="authors">
+    Jielin Wu<sup>*</sup>, Shenzhe Yao<sup>*</sup>, Guanqi He<sup>*&#8225;</sup>, Xiaohan Liu<sup>*&#8225;</sup>, Zhaoqing Zeng,
+    Xiangrui Jiang, Han Yang, Wentao Zhang, Hang Zhao<sup>&dagger;</sup>
+  </p>
+  <p class="affiliation">IIIS, Tsinghua University</p>
+  <p class="notes"><sup>*</sup>Equal contribution &nbsp; <sup>&#8225;</sup>Project lead &nbsp; <sup>&dagger;</sup>Corresponding author</p>
+  <div class="links" aria-label="Project links">
+    <a class="pill" href="static/images/paper.pdf">Paper</a>
+    <a class="pill disabled" href="#" aria-disabled="true">Code</a>
+  </div>
+  <p class="keywords">
+    motion retargeting · reinforcement learning · dexterous manipulation · trajectory optimization
+  </p>
+</header>
+
+<section class="hero">
+  <video src="static/videos/hero.mp4" poster="static/videos/posters/hero.jpg"
+         autoplay muted loop playsinline controls preload="metadata"></video>
+</section>
+
+<section>
+  <h2>Abstract</h2>
+  <p>
+    Human demonstrations are a rich source of reference motion for dexterous manipulation, but they
+    are hard to reuse directly. Human and robot hands differ enough that naively matching fingertips
+    or joint angles breaks the contact structure that actually drives a task &mdash; and those
+    artifacts propagate into reinforcement learning as missed contacts, penetration, and infeasible
+    poses.
+  </p>
+  <p>
+    We introduce <span class="topo">TopoRetarget</span>, an interaction-preserving retargeting framework.
+    Instead of copying hand pose, it preserves the local hand-object <i>interaction</i> &mdash; which
+    keypoints touch, and how. We build a sparse interaction graph over hand and object keypoints and
+    solve a distance-weighted Laplacian deformation under directional-consistency, kinematic, and
+    non-penetration constraints. A single parameter set handles every embodiment, object, and scale
+    we evaluate.
+  </p>
+  <p>
+    The references this produces are both more faithful and easier to learn from. On ContactPose,
+    <span class="topo">TopoRetarget</span> attains the best contact precision and alignment of any
+    baseline; it lifts Pen-Spin training success by <b>+40.6 percentage points</b>; and the policies
+    it enables transfer to Wuji Hand hardware <b>zero-shot</b> on cube reorientation and pen spinning.
+  </p>
+</section>
+
+<section>
+  <h2>Contributions</h2>
+  <ol>
+    <li>An interaction-preserving retargeting framework that maintains local hand-object interaction while
+      enforcing dexterous hand kinematic and penetration constraints.</li>
+    <li>A lightweight reference-based RL tracking pipeline that enables zero-shot sim-to-real
+      transfer for contact-rich dexterous skills, including pen spinning and cube reorientation.</li>
+    <li>A dexterous hand-object interaction dataset of retargeted trajectories, task references,
+      and trained policies for reproducible reference-based dexterous manipulation.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Method</h2>
+  <img src="static/images/fig2_pipeline.png" alt="Pipeline">
+  <p class="caption">
+    <span class="topo">TopoRetarget</span> overview. Given a human demonstration, object mesh, and
+    target hand model, the method aligns bone directions during initialization, constructs source and
+    robot interaction meshes, and computes the robot configuration via topology-aware Laplacian
+    optimization. The output robot motion reference preserves hand-object interaction.
+  </p>
+</section>
+
+<section>
+  <h2>Comparison with Baselines</h2>
+  <p class="section-intro">
+    <span class="topo">TopoRetarget</span> better preserves both intra-hand relationships and
+    hand-object interactions than the baseline methods.
+  </p>
+  <img src="static/images/fig3_comparison.png" alt="Comparison with baselines">
+  <p class="caption">
+    Against the baseline average, <span class="topo">TopoRetarget</span> reduces contact precision
+    error by <b>55%</b> and maximum penetration by <b>92%</b>.
+  </p>
+
+  <h3 class="cmp-title">Hand-only</h3>
+  <div class="grid grid-2 cmp cmp-2x2" data-syncgroup>
+    <figure class="vid"><span class="tag best">TopoRetarget (tuning-free)</span><video src="static/videos/cmp_pose_topo.mp4" poster="static/videos/posters/cmp_pose_topo.jpg" muted loop playsinline preload="none"></video></figure>
+    <figure class="vid"><span class="tag">OmniRetarget</span><video src="static/videos/cmp_pose_omni.mp4" poster="static/videos/posters/cmp_pose_omni.jpg" muted loop playsinline preload="none"></video></figure>
+    <figure class="vid"><span class="tag">DexPilot</span><video src="static/videos/cmp_pose_dexpilot.mp4" poster="static/videos/posters/cmp_pose_dexpilot.jpg" muted loop playsinline preload="none"></video></figure>
+    <figure class="vid"><span class="tag ref">Source human motion (MANO)</span><video src="static/videos/cmp_pose_mano.mp4" poster="static/videos/posters/cmp_pose_mano.jpg" muted loop playsinline preload="none"></video></figure>
+  </div>
+
+  <h3 class="cmp-title">Hand-object interaction</h3>
+  <div class="grid grid-2 cmp cmp-2x2" data-syncgroup>
+    <figure class="vid"><span class="tag best">TopoRetarget (tuning-free)</span><video src="static/videos/cmp_obj_topo.mp4" poster="static/videos/posters/cmp_obj_topo.jpg" muted loop playsinline preload="none"></video></figure>
+    <figure class="vid"><span class="tag">OmniRetarget</span><video src="static/videos/cmp_obj_omni.mp4" poster="static/videos/posters/cmp_obj_omni.jpg" muted loop playsinline preload="none"></video></figure>
+    <figure class="vid"><span class="tag">DexPilot</span><video src="static/videos/cmp_obj_dexpilot.mp4" poster="static/videos/posters/cmp_obj_dexpilot.jpg" muted loop playsinline preload="none"></video></figure>
+    <figure class="vid"><span class="tag">Mink</span><video src="static/videos/cmp_obj_mink.mp4" poster="static/videos/posters/cmp_obj_mink.jpg" muted loop playsinline preload="none"></video></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Generalization <span class="zoom-hint">Hover to zoom</span></h2>
+  <div class="zoom" data-zoom="2.5">
+    <img src="static/images/fig5_generalization.png" alt="Cross-embodiment and object size">
+  </div>
+  <p class="caption">
+    Augmentation across object scales and dexterous hand embodiments without per-case retuning:
+    from a single human demonstration, <span class="topo">TopoRetarget</span> adapts to new object
+    meshes, object scales, and hand embodiments (MANO, Wuji, Leap).
+  </p>
+</section>
+
+<section>
+  <h2>Real-world Results</h2>
+
+  <p class="section-intro top-gap">
+    Zero-shot cube reorientation on the Wuji Hand:
+  </p>
+  <div class="grid grid-2 cubes" data-syncgroup>
+    <figure class="vid"><video src="static/videos/cube_01.mp4" poster="static/videos/posters/cube_01.jpg" muted loop playsinline preload="none"></video></figure>
+    <figure class="vid"><video src="static/videos/cube_02.mp4" poster="static/videos/posters/cube_02.jpg" muted loop playsinline preload="none"></video></figure>
+    <figure class="vid"><video src="static/videos/cube_03.mp4" poster="static/videos/posters/cube_03.jpg" muted loop playsinline preload="none"></video></figure>
+    <figure class="vid"><video src="static/videos/cube_04.mp4" poster="static/videos/posters/cube_04.jpg" muted loop playsinline preload="none"></video></figure>
+  </div>
+
+  <p class="section-intro top-gap">
+    Zero-shot pen spinning on the Wuji Hand:
+  </p>
+  <div class="grid grid-2 cubes" data-syncgroup>
+    <figure class="vid"><video src="static/videos/pen_01.mp4" poster="static/videos/posters/pen_01.jpg" muted loop playsinline preload="none"></video></figure>
+    <figure class="vid"><video src="static/videos/pen_02.mp4" poster="static/videos/posters/pen_02.jpg" muted loop playsinline preload="none"></video></figure>
+    <figure class="vid"><video src="static/videos/pen_03.mp4" poster="static/videos/posters/pen_03.jpg" muted loop playsinline preload="none"></video></figure>
+    <figure class="vid"><video src="static/videos/pen_04.mp4" poster="static/videos/posters/pen_04.jpg" muted loop playsinline preload="none"></video></figure>
+  </div>
+
+  <p class="section-intro top-gap">
+    Across <b>5 / 5</b> zero-shot trials the policy keeps the pen spinning on the Wuji Hand.
+    A full-length, uncut stability run:
+  </p>
+  <figure class="vid wide">
+    <video src="static/videos/real_stability.mp4" poster="static/videos/posters/real_stability.jpg" controls loop playsinline muted preload="metadata"></video>
+  </figure>
+</section>
+
+<section>
+  <h2>Summary Video</h2>
+  <figure class="vid wide">
+    <video src="static/videos/hero-short.mp4" poster="static/videos/posters/hero-short.jpg" autoplay muted loop playsinline controls preload="metadata"></video>
+  </figure>
+</section>
+
+<script>
+// Play looping clips only while on screen (saves CPU with many videos).
+// Videos inside a [data-syncgroup] are handled by the sync controller below.
+(() => {
+  const vids = [...document.querySelectorAll('video[loop]')]
+    .filter(v => !v.closest('[data-syncgroup]'));
+  if (!('IntersectionObserver' in window)) {
+    vids.forEach(v => v.play().catch(() => {}));
+    return;
+  }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      const v = e.target;
+      if (e.isIntersecting) {
+        if (v.preload === 'none') v.preload = 'auto';
+        v.play().catch(() => {});
+      } else {
+        v.pause();
+      }
+    });
+  }, { rootMargin: '200px 0px', threshold: 0.1 });
+  vids.forEach(v => io.observe(v));
+})();
+
+// ---- Synchronized 2x2 video grids (real-world cube + pen) ----
+// The four clips of a grid are speed-equalized to the same length, but they load
+// in unpredictable order on the public web, so naive per-video autoplay drifts
+// out of phase. Each [data-syncgroup] is driven as one unit: a "master" clip owns
+// the clock, the others are gated until every clip can play, start together from
+// frame 0, restart together at the master's loop boundary, and are continuously
+// locked to the master so none drifts — all four start and stop together. If JS
+// is disabled, the native `loop` attribute still plays them (unsynced) as a
+// graceful fallback.
+(() => {
+  const groups = [...document.querySelectorAll('[data-syncgroup]')].map(group => {
+    const vids = [...group.querySelectorAll('video')];
+    vids.forEach(v => { v.loop = false; v.muted = true; v.playsInline = true; });
+    return { group, vids, master: vids[0], ready: new Set(), armed: false, onScreen: false };
+  }).filter(g => g.vids.length);
+  if (!groups.length) return;
+
+  const startGroup = (g) => {
+    if (!g.armed || !g.onScreen) return;
+    g.vids.forEach(v => { try { v.currentTime = 0; } catch (e) {} });
+    g.vids.forEach(v => v.play().catch(() => {}));
+  };
+
+  const arm = (g, v) => {
+    g.ready.add(v);
+    if (g.ready.size === g.vids.length && !g.armed) { g.armed = true; startGroup(g); }
+  };
+
+  groups.forEach(g => {
+    g.vids.forEach(v => {
+      // Arm each clip once it can play; prefer canplaythrough, fall back to loadeddata.
+      if (v.readyState >= 3) arm(g, v);
+      else {
+        v.addEventListener('canplaythrough', () => arm(g, v), { once: true });
+        v.addEventListener('loadeddata', () => setTimeout(() => arm(g, v), 1200), { once: true });
+      }
+    });
+    // Restart the whole group together when the master finishes a loop.
+    g.master.addEventListener('ended', () => startGroup(g));
+  });
+
+  // Single rAF clock locks every tile to the master: one that fell behind is
+  // seeked forward; one that somehow paused mid-loop is replayed; one that already
+  // reached the loop end stays frozen until the master restarts the group.
+  const lock = () => {
+    groups.forEach(g => {
+      if (!g.armed || !g.onScreen || g.master.paused) return;
+      const t = g.master.currentTime;
+      g.vids.forEach(v => {
+        if (v === g.master) return;
+        if (v.paused) {
+          if (v.currentTime < v.duration - 0.1) v.play().catch(() => {});
+        } else if (Math.abs(v.currentTime - t) > 0.18) {
+          try { v.currentTime = t; } catch (e) {}
+        }
+      });
+    });
+    requestAnimationFrame(lock);
+  };
+  requestAnimationFrame(lock);
+
+  // Bring a grid online when it scrolls into view. Changing `preload` alone won't
+  // start the fetch in most browsers, so call load() to make the readiness events
+  // (loadeddata / canplaythrough) fire — that is what arms and starts the group.
+  const enter = (g) => {
+    g.onScreen = true;
+    g.vids.forEach(v => { v.preload = 'auto'; if (v.readyState === 0) v.load(); });
+    startGroup(g);
+  };
+
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        const g = groups.find(x => x.group === e.target);
+        if (!g) return;
+        if (e.isIntersecting) enter(g);
+        else { g.onScreen = false; g.vids.forEach(v => v.pause()); }
+      });
+    }, { rootMargin: '200px 0px', threshold: 0.1 });
+    groups.forEach(g => io.observe(g.group));
+  } else {
+    groups.forEach(enter);
+  }
+})();
+
+// Magnifier loupe on figures marked .zoom
+document.querySelectorAll('.zoom').forEach(box => {
+  const img = box.querySelector('img');
+  const scale = parseFloat(box.dataset.zoom) || 2.5;
+  const loupe = document.createElement('div');
+  loupe.className = 'loupe';
+  box.appendChild(loupe);
+
+  const setBg = () => {
+    loupe.style.backgroundImage = `url("${img.currentSrc || img.src}")`;
+  };
+  if (img.complete) setBg(); else img.addEventListener('load', setBg);
+
+  box.addEventListener('mousemove', e => {
+    const r = img.getBoundingClientRect();
+    const x = e.clientX - r.left;
+    const y = e.clientY - r.top;
+    if (x < 0 || y < 0 || x > r.width || y > r.height) {
+      loupe.style.opacity = 0;
+      return;
+    }
+    const lw = loupe.offsetWidth;
+    const lh = loupe.offsetHeight;
+    const offset = 18;
+    let lx = x + offset;
+    let ly = y - lh - offset;
+    if (lx + lw > r.width)  lx = x - lw - offset;
+    if (ly < 0)             ly = y + offset;
+    loupe.style.opacity = 1;
+    loupe.style.left = lx + 'px';
+    loupe.style.top  = ly + 'px';
+    loupe.style.backgroundSize = (r.width * scale) + 'px ' + (r.height * scale) + 'px';
+    loupe.style.backgroundPosition =
+      `-${x * scale - lw / 2}px -${y * scale - lh / 2}px`;
+  });
+  box.addEventListener('mouseleave', () => { loupe.style.opacity = 0; });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+
+remote_name="${1:-}"
+remote_url="${2:-}"
+
+case "$remote_url" in
+  *github.com:TopoRetarget2026/TopoRetarget*|*github.com/TopoRetarget2026/TopoRetarget*)
+    echo "Blocked: pushing to the anonymous repository TopoRetarget2026/TopoRetarget is forbidden." >&2
+    exit 1
+    ;;
+esac
+
+if [ -n "$remote_name" ] && git remote get-url "$remote_name" 2>/dev/null | grep -E 'github.com[:/]TopoRetarget2026/TopoRetarget(.git)?' >/dev/null 2>&1; then
+  echo "Blocked: remote '$remote_name' points to the anonymous repository TopoRetarget2026/TopoRetarget." >&2
+  exit 1
+fi
